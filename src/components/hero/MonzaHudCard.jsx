@@ -54,7 +54,7 @@ function MonzaHudCard({ className = "" }) {
         <div className="w-full flex flex-col items-center text-center">
           <div className="relative w-full flex items-center justify-center py-0.5">
             <img
-              src="/images/racing helmet laurel emblem.png"
+              src="/images/racing helmet laurel emblem.webp"
               alt="Scuderia Ferrari Racing Helmet Laurel Emblem"
               className="w-[88px] h-11 object-contain pointer-events-none select-none drop-shadow-sm"
               loading="lazy"
