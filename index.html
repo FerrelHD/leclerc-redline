@@ -42,20 +42,14 @@
     </script>
   </head>
   <body class="bg-[#080809] text-[#F8F9FA] antialiased selection:bg-[#E10600] selection:text-white overflow-x-hidden">
-    <!-- 0ms Zero-Dependency F1 Telemetry Shell for Instant FCP (Before JS Bundle Parse) -->
+    <!-- 0ms shell: plain Ferrari red so the React "16" loader takes over seamlessly -->
     <div id="telemetry-preloader" aria-hidden="true">
       <style>
         #telemetry-preloader {
           position: fixed;
           inset: 0;
           z-index: 999999;
-          background-color: #080809;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          color: #f8f9fa;
+          background-color: #E10600;
           transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1);
           pointer-events: auto;
         }
@@ -64,44 +58,7 @@
           visibility: hidden;
           pointer-events: none;
         }
-        .f1-badge {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-        }
-        .f1-number {
-          font-size: 56px;
-          font-weight: 900;
-          letter-spacing: -2px;
-          color: #ffffff;
-          line-height: 1;
-        }
-        .f1-line {
-          width: 68px;
-          height: 3px;
-          background-color: #E10600;
-          margin-top: 14px;
-          border-radius: 2px;
-          animation: f1-pulse 1.1s ease-in-out infinite alternate;
-        }
-        .f1-status {
-          margin-top: 18px;
-          font-size: 10px;
-          letter-spacing: 0.3em;
-          text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.6);
-        }
-        @keyframes f1-pulse {
-          from { opacity: 0.35; transform: scaleX(0.7); }
-          to { opacity: 1; transform: scaleX(1.15); box-shadow: 0 0 16px rgba(225, 6, 0, 0.85); }
-        }
       </style>
-      <div class="f1-badge">
-        <div class="f1-number">16</div>
-        <div class="f1-line"></div>
-        <div class="f1-status">SCUDERIA FERRARI HP // TELEMETRY ARMED</div>
-      </div>
     </div>
 
     <div id="root"></div>
