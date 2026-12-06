@@ -26,9 +26,10 @@
     <meta name="twitter:image" content="/images/preview.webp" />
     <meta name="theme-color" content="#080809" />
     
-    <!-- Preload Critical Hero Cutouts for Ultra-Fast First Paint with High Fetch Priority -->
-    <link rel="preload" as="image" href="/images/leclercnewimage.webp" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/charles-helmet-monaco.webp" type="image/webp" fetchpriority="high" />
+    <!-- Preload Critical Hero Cutouts for Ultra-Fast First Paint with High Fetch Priority.
+         crossorigin must match loadTexture()'s img.crossOrigin, or the browser fetches each image twice. -->
+    <link rel="preload" as="image" href="/images/leclercnewimage.webp" type="image/webp" fetchpriority="high" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/images/charles-helmet-monaco.webp" type="image/webp" fetchpriority="high" crossorigin="anonymous" />
 
     <!-- Google Fonts with display=swap for Zero FOIT -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
