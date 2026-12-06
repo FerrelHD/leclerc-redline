@@ -54,26 +54,7 @@ async function updateStats() {
     fs.writeFileSync(dataFilePath, dataFile, 'utf8');
     console.log('✅ Updated src/data/charlesData.js');
 
-    // 4. Update src/components/sections/StorytellingScroll.jsx
-    const storyFilePath = path.join(rootDir, 'src/components/sections/StorytellingScroll.jsx');
-    let storyFile = fs.readFileSync(storyFilePath, 'utf8');
-
-    // Replace wins counter target and text
-    const padWins = totalWins < 10 ? `0${totalWins}` : `${totalWins}`;
-    storyFile = storyFile.replace(
-      /data-target="\d+"\s*data-pad="true"\s*>\s*\d+\s*<\/span>\s*<span[^>]*>\s*Grand Prix Wins/m,
-      `data-target="${totalWins}"\n                  data-pad="true"\n                >\n                  ${padWins}\n                </span>\n                <span className="text-neutral-400 font-mono-telemetry uppercase text-[11px] sm:text-xs">\n                  Grand Prix Wins`
-    );
-
-    if (totalPodiums > 0) {
-      storyFile = storyFile.replace(
-        /data-target="\d+"\s*data-pad="false"\s*>\s*\d+\s*<\/span>\s*<span[^>]*>\s*PODIUMS/m,
-        `data-target="${totalPodiums}"\n                  data-pad="false"\n                >\n                  ${totalPodiums}\n                </span>\n                <span className="text-white font-racing uppercase tracking-tight text-base sm:text-lg lg:text-xl">\n                  PODIUMS`
-      );
-    }
-
-    fs.writeFileSync(storyFilePath, storyFile, 'utf8');
-    console.log('✅ Updated src/components/sections/StorytellingScroll.jsx');
+    // StorytellingScroll reads these stats from charlesData.js, so nothing else to patch.
 
   } catch (error) {
     console.error('❌ Failed to update F1 stats:', error.message);
