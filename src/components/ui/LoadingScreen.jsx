@@ -18,7 +18,7 @@ export default function LoadingScreen({ onLoaded, onComplete }) {
     document.body.style.overflow = 'hidden';
 
     const tl = gsap.timeline({
-      delay: 0.2,
+      paused: true,
       onComplete: () => {
         setIsCompleted(true);
         document.body.style.overflow = '';
@@ -53,7 +53,24 @@ export default function LoadingScreen({ onLoaded, onComplete }) {
       // ponytail: fade covers any glyph gap the origin misses on odd fonts/viewports
       .to(containerRef.current, { opacity: 0, duration: 0.3, ease: 'power1.out' }, '-=0.3');
 
+    // Boot work (React mounting every section, WebGL shader compiles, image decodes)
+    // shows up as 300-600 ms long tasks in the first ~2 s. Hold on the plain red
+    // curtain until the page has loaded so the "16" draws on a quiet main thread.
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      // Two frames: let the load-event work flush before the first tween frame.
+      requestAnimationFrame(() => requestAnimationFrame(() => tl.play()));
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    // ponytail: hard cap so a slow network never leaves a blank red screen; tune if needed
+    const fallback = setTimeout(start, 2500);
+
     return () => {
+      window.removeEventListener('load', start);
+      clearTimeout(fallback);
       tl.kill();
       document.body.style.overflow = '';
     };
