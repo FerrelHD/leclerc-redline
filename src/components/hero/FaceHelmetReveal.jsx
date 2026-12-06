@@ -6,6 +6,7 @@ import MainVisualStack from './MainVisualStack';
 import AnimatedSignature from './AnimatedSignature';
 import MonzaHudCard from './MonzaHudCard';
 import InteractiveNeuralVortex from '../ui/interactive-neural-vortex-background';
+import { HERO_REVEAL_EVENT } from '../ui/LoadingScreen';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -73,6 +74,40 @@ export default function FaceHelmetReveal() {
       }
     }, 450);
   };
+
+  // Intro: one fake pointer pass across the face as the loader zooms through,
+  // flashing the helmet once before handing control back to the real cursor.
+  useEffect(() => {
+    let sweep;
+    const playSweep = () => {
+      const card = heroCardRef.current;
+      if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      isHoveredRef.current = true;
+      setIsHovered(true);
+
+      const r = card.getBoundingClientRect();
+      const p = { t: 0 };
+      sweep = gsap.to(p, {
+        t: 1,
+        delay: 0.5, // lets the hover prop reach the canvas and the window open up
+        duration: 1.3,
+        ease: 'power1.inOut',
+        onUpdate: () => {
+          // Left-to-right arc over the eyes/visor band
+          const x = r.left + r.width * (0.3 + 0.4 * p.t);
+          const y = r.top + r.height * (0.42 - 0.08 * Math.sin(p.t * Math.PI));
+          mainVisualRef.current?.onPointerMove(x, y);
+        },
+        onComplete: handleMouseLeave,
+      });
+    };
+
+    window.addEventListener(HERO_REVEAL_EVENT, playSweep, { once: true });
+    return () => {
+      window.removeEventListener(HERO_REVEAL_EVENT, playSweep);
+      sweep?.kill();
+    };
+  }, []);
 
   // GSAP ScrollTrigger Sequence: Fullscreen to Clean Portrait Crop + Overlapping Signature
   useEffect(() => {
