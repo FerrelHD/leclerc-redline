@@ -4,10 +4,6 @@ import { gsap } from 'gsap';
 // Fired when the "16" window starts zooming through, so the hero can play its intro.
 export const HERO_REVEAL_EVENT = 'hero:reveal';
 
-// Center of the "1" stem, as a fraction of the "16" bbox (measured on Syne 800:
-// stem spans x 0.137-0.288, y 0.36-0.77). The zoom dives into this solid stroke.
-const ZOOM_ORIGIN = { x: 0.21, y: 0.565 };
-
 const NUMBER_STYLE = { fontSize: 'min(34vmin, 300px)', fontWeight: 800, letterSpacing: '-0.04em' };
 
 export default function LoadingScreen({ onLoaded, onComplete }) {
@@ -20,11 +16,6 @@ export default function LoadingScreen({ onLoaded, onComplete }) {
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-
-    const zoomOriginPoint = () => {
-      const b = holeRef.current.getBBox();
-      return { x: b.x + b.width * ZOOM_ORIGIN.x, y: b.y + b.height * ZOOM_ORIGIN.y };
-    };
 
     const tl = gsap.timeline({
       delay: 0.2,
@@ -49,22 +40,15 @@ export default function LoadingScreen({ onLoaded, onComplete }) {
         onLoaded?.();
         window.dispatchEvent(new Event(HERO_REVEAL_EVENT));
       }, '+=0.35')
-      .addLabel('zoom')
-      // Slide the stem to the viewport center first, so the zoom lands dead center
-      // instead of drifting in from the left...
-      .to(holeRef.current, {
-        x: () => window.innerWidth / 2 - zoomOriginPoint().x,
-        y: () => window.innerHeight / 2 - zoomOriginPoint().y,
-        duration: 0.6,
-        ease: 'power3.inOut',
-      }, 'zoom')
-      // ...while the zoom builds slowly and then explodes through the stem.
+      // Zoom straight out of the viewport center. The "6" is solid ink there
+      // (measured: stroke spans ~35-56% of the glyph height at its midline),
+      // so the window grows in place with no sideways drift.
       .to(holeRef.current, {
         scale: 90,
-        transformOrigin: `${ZOOM_ORIGIN.x * 100}% ${ZOOM_ORIGIN.y * 100}%`,
+        svgOrigin: () => `${window.innerWidth / 2} ${window.innerHeight / 2}`,
         duration: 1.1,
         ease: 'expo.in',
-      }, 'zoom')
+      })
       // ponytail: fade covers any glyph gap the origin misses on odd fonts/viewports
       .to(containerRef.current, { opacity: 0, duration: 0.3, ease: 'power1.out' }, '-=0.3');
 
