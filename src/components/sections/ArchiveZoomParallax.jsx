@@ -9,22 +9,14 @@ export default function ArchiveZoomParallax() {
   const sectionRef = useRef(null);
   const irisTriggerRef = useRef(null);
   const whiteCanvasRef = useRef(null);
-  const hudOverlayRef = useRef(null);
-  const flashRef = useRef(null);
-  const apertureRingRef = useRef(null);
-  const centerReticleRef = useRef(null);
-  const hudDataRef = useRef(null);
-  const bracketTL = useRef(null);
-  const bracketTR = useRef(null);
-  const bracketBL = useRef(null);
-  const bracketBR = useRef(null);
+  const edgeRingRef = useRef(null);
 
   const containerRef = useRef(null);
 
-  // Fullscreen Aperture Iris Motion Graphic Transition & Theme Synchronization
+  // Minimal circle reveal transition & navbar theme synchronization
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. Aperture Iris Dilation: Expands circular aperture to reveal white Archive canvas
+      // 1. Circle reveal: a white disc grows from the center to uncover the Archive canvas
       ScrollTrigger.create({
         trigger: irisTriggerRef.current,
         start: 'top top',
@@ -34,57 +26,23 @@ export default function ArchiveZoomParallax() {
         onUpdate: (self) => {
           const p = self.progress;
 
-          // ClipPath dilation: from 0% to 135% of viewport
-          const radius = p * 135;
+          // Circle grows from a small dot until it just clears the viewport corners
+          // (half the diagonal), so the reveal finishes exactly at the end of the scroll.
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const radius = (0.02 + 0.98 * p) * Math.hypot(w, h) / 2;
           if (whiteCanvasRef.current) {
-            whiteCanvasRef.current.style.clipPath = `circle(${radius}% at 50% 50%)`;
-            whiteCanvasRef.current.style.webkitClipPath = `circle(${radius}% at 50% 50%)`;
+            const clip = `circle(${radius.toFixed(1)}px at 50% 50%)`;
+            whiteCanvasRef.current.style.clipPath = clip;
+            whiteCanvasRef.current.style.webkitClipPath = clip;
           }
 
-          // Redline Aperture Ring scale & rotation
-          if (apertureRingRef.current) {
-            const ringScale = 1 + p * 14;
-            const ringRotate = p * 45; // 45deg rotation
-            const ringOpacity = p > 0.7 ? Math.max(0, (0.95 - p) / 0.25) : 1;
-            apertureRingRef.current.style.transform = `translate3d(0, 0, 0) scale(${ringScale}) rotate(${ringRotate}deg)`;
-            apertureRingRef.current.style.opacity = ringOpacity;
-          }
-
-          // Center #16 reticle fades out early (0 to 0.18)
-          if (centerReticleRef.current) {
-            const reticleOpacity = Math.max(0, 1 - p * 5.5);
-            centerReticleRef.current.style.opacity = reticleOpacity;
-          }
-
-          // Viewfinder HUD data text fades out (0 to 0.35)
-          if (hudDataRef.current) {
-            const hudOpacity = Math.max(0, 1 - p * 2.8);
-            hudDataRef.current.style.opacity = hudOpacity;
-          }
-
-          // 4 Corner Viewfinder brackets translate outward and fade (GPU accelerated translate3d)
-          if (bracketTL.current && bracketTR.current && bracketBL.current && bracketBR.current) {
-            const offset = p * 70;
-            const bOpacity = Math.max(0, 1 - p * 2.5);
-            bracketTL.current.style.transform = `translate3d(${-offset}px, ${-offset}px, 0)`;
-            bracketTL.current.style.opacity = bOpacity;
-            bracketTR.current.style.transform = `translate3d(${offset}px, ${-offset}px, 0)`;
-            bracketTR.current.style.opacity = bOpacity;
-            bracketBL.current.style.transform = `translate3d(${-offset}px, ${offset}px, 0)`;
-            bracketBL.current.style.opacity = bOpacity;
-            bracketBR.current.style.transform = `translate3d(${offset}px, ${offset}px, 0)`;
-            bracketBR.current.style.opacity = bOpacity;
-          }
-
-          // Exposure Light Flash pulse (peaks around 0.32 to 0.44)
-          if (flashRef.current) {
-            let flashOp = 0;
-            if (p >= 0.22 && p <= 0.36) {
-              flashOp = ((p - 0.22) / 0.14) * 0.65;
-            } else if (p > 0.36 && p <= 0.52) {
-              flashOp = (1 - (p - 0.36) / 0.16) * 0.65;
-            }
-            flashRef.current.style.opacity = flashOp;
+          // Thin red edge tracks the circle, then fades as it leaves the screen
+          if (edgeRingRef.current) {
+            const size = `${(radius * 2).toFixed(1)}px`;
+            edgeRingRef.current.style.width = size;
+            edgeRingRef.current.style.height = size;
+            edgeRingRef.current.style.opacity = p < 0.7 ? 1 : Math.max(0, (1 - p) / 0.3);
           }
 
           // As iris dilates (p >= 0.45), harmonize container & section backgrounds to #F9F9FB
@@ -248,7 +206,7 @@ export default function ArchiveZoomParallax() {
       className="relative z-30 w-full text-[#0A0A0A] bg-[#0A0A0A] transition-colors duration-300"
     >
       {/* ========================================================================= */}
-      {/* PHASE 1: FULLSCREEN APERTURE IRIS MOTION GRAPHIC TRANSITION (140vh)       */}
+      {/* PHASE 1: MINIMAL CIRCLE REVEAL INTO THE WHITE ARCHIVE (140vh)              */}
       {/* ========================================================================= */}
       <div ref={irisTriggerRef} className="relative h-[140vh] w-full bg-[#0A0A0A] transition-colors duration-300">
         <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-300">
@@ -256,7 +214,7 @@ export default function ArchiveZoomParallax() {
           <div
             ref={whiteCanvasRef}
             className="absolute inset-0 bg-[#F9F9FB] flex flex-col items-center justify-center text-[#0A0A0A] z-10 will-change-[clip-path]"
-            style={{ clipPath: 'circle(0% at 50% 50%)', WebkitClipPath: 'circle(0% at 50% 50%)' }}
+            style={{ clipPath: 'circle(0px at 50% 50%)', WebkitClipPath: 'circle(0px at 50% 50%)' }}
           >
             {/* Subtle Horizon Vignette */}
             <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/[0.04] to-transparent pointer-events-none" />
@@ -282,105 +240,12 @@ export default function ArchiveZoomParallax() {
             </div>
           </div>
 
-          {/* 2. The Optical Viewfinder HUD & Aperture Ring Overlay */}
+          {/* 2. Thin red edge riding the circle's rim */}
           <div
-            ref={hudOverlayRef}
-            className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center select-none overflow-hidden"
-          >
-            {/* Exposure Flash layer */}
-            <div
-              ref={flashRef}
-              className="absolute inset-0 bg-white pointer-events-none z-30 opacity-0 will-change-opacity"
-            />
-
-            {/* 4 Optical Corner Viewfinder Brackets */}
-            <div
-              ref={bracketTL}
-              className="absolute top-4 left-4 sm:top-10 sm:left-10 w-6 h-6 sm:w-9 sm:h-9 border-t-2 border-l-2 border-[#E10600] will-change-transform z-20"
-            />
-            <div
-              ref={bracketTR}
-              className="absolute top-4 right-4 sm:top-10 sm:right-10 w-6 h-6 sm:w-9 sm:h-9 border-t-2 border-r-2 border-[#E10600] will-change-transform z-20"
-            />
-            <div
-              ref={bracketBL}
-              className="absolute bottom-4 left-4 sm:bottom-10 sm:left-10 w-6 h-6 sm:w-9 sm:h-9 border-b-2 border-l-2 border-[#E10600] will-change-transform z-20"
-            />
-            <div
-              ref={bracketBR}
-              className="absolute bottom-4 right-4 sm:bottom-10 sm:right-10 w-6 h-6 sm:w-9 sm:h-9 border-b-2 border-r-2 border-[#E10600] will-change-transform z-20"
-            />
-
-            {/* Telemetry HUD Data Blocks (Spaced comfortably inside viewfinder brackets) */}
-            <div
-              ref={hudDataRef}
-              className="absolute inset-0 p-5 sm:p-12 flex flex-col justify-between pointer-events-none z-20 will-change-transform text-[8px] sm:text-[11px] font-mono-telemetry tracking-[0.2em] sm:tracking-[0.25em] text-neutral-400"
-            >
-              {/* Top Telemetry Row */}
-              <div className="flex justify-between items-start">
-                <div className="flex items-center gap-2 sm:gap-2.5 pl-3 pt-1.5 sm:pl-8 sm:pt-3">
-                  <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#E10600] shadow-[0_0_6px_#E10600]" />
-                  <span className="text-white font-bold tracking-[0.2em] sm:tracking-[0.28em]">REC [RAW 4K // 120 FPS]</span>
-                </div>
-                <div className="text-right pr-3 pt-1.5 sm:pr-8 sm:pt-3">
-                  <span className="text-[#E10600] font-bold">APERTURE:</span> ƒ/1.2 → ƒ/16<br />
-                  <span className="text-neutral-500 text-[7.5px] sm:text-[9px]">SHUTTER 1/8000s · ISO 50</span>
-                </div>
-              </div>
-
-              {/* Bottom Telemetry Row */}
-              <div className="flex justify-between items-end">
-                <div className="pl-3 pb-1.5 sm:pl-8 sm:pb-3">
-                  <span className="text-[#E10600] font-bold">TRACKING:</span> AF-C LOCKED<br />
-                  <span className="text-white font-semibold">CHARLES LECLERC // #16</span>
-                </div>
-                <div className="text-right pr-3 pb-1.5 sm:pr-8 sm:pb-3">
-                  <span className="text-neutral-400">FRAME #016</span><br />
-                  <span className="text-[#E10600] font-bold">EXP ARMED</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Center Aperture Iris Ring & Diaphragm Reticle */}
-            <div
-              ref={apertureRingRef}
-              className="absolute z-25 flex items-center justify-center will-change-transform pointer-events-none"
-            >
-              {/* Glowing Red Aperture Outline */}
-              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-2 border-[#E10600] shadow-[0_0_30px_#E10600,inset_0_0_15px_rgba(225,6,0,0.4)] flex items-center justify-center relative">
-                {/* Radial Mechanical Blade Ticks (8 ticks) */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-                    <div
-                      key={deg}
-                      className="absolute w-full h-px bg-transparent flex justify-between px-1"
-                      style={{ transform: `rotate(${deg}deg)` }}
-                    >
-                      <span className="w-2 h-0.5 bg-[#E10600]" />
-                      <span className="w-2 h-0.5 bg-[#E10600]" />
-                    </div>
-                  ))}
-                </div>
-
-                {/* Center Targeting Reticle */}
-                <div
-                  ref={centerReticleRef}
-                  className="flex flex-col items-center justify-center select-none"
-                >
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-white/30 border-dashed flex items-center justify-center">
-                    <span className="font-mono-telemetry text-sm sm:text-base font-extrabold text-white tracking-widest">
-                      16
-                    </span>
-                  </div>
-                  <div className="absolute -bottom-7 px-2.5 py-0.5 rounded bg-black/90 border border-[#E10600]/60 whitespace-nowrap">
-                    <span className="font-mono-telemetry text-[8px] sm:text-[9px] tracking-[0.28em] text-[#FFE500] font-bold">
-                      IRIS // ARMED
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            ref={edgeRingRef}
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 rounded-full border border-[#E10600] pointer-events-none"
+          />
         </div>
       </div>
 
