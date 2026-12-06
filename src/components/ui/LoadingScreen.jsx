@@ -31,15 +31,16 @@ export default function LoadingScreen({ onLoaded, onComplete }) {
       .fromTo(labelRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.2)
       .to(inkRef.current, { fill: '#080809', duration: 0.35, ease: 'power1.in' }, '-=0.15')
 
+      // Heavy layout work (ScrollTrigger.refresh via onLoaded) runs while the solid
+      // "16" sits still, so its long task can't stutter the window or the zoom.
+      .add(() => onLoaded?.(), '+=0.05')
+
       // 2. Ink drops away: the "16" becomes a window onto the hero
-      .to(inkRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' }, '+=0.35')
+      .to(inkRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' }, '+=0.3')
       .to(labelRef.current, { opacity: 0, duration: 0.3 }, '<')
 
       // 3. Zoom through the window until it swallows the screen
-      .add(() => {
-        onLoaded?.();
-        window.dispatchEvent(new Event(HERO_REVEAL_EVENT));
-      }, '+=0.35')
+      .add(() => window.dispatchEvent(new Event(HERO_REVEAL_EVENT)), '+=0.35')
       // Zoom straight out of the viewport center. The "6" is solid ink there
       // (measured: stroke spans ~35-56% of the glyph height at its midline),
       // so the window grows in place with no sideways drift.
