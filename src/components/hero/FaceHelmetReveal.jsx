@@ -21,6 +21,8 @@ export default function FaceHelmetReveal() {
   const vortexRef = useRef(null);
 
   const [isHovered, setIsHovered] = useState(false);
+  // Background shader holds a still frame until the loader's zoom starts.
+  const [isIntroRevealed, setIsIntroRevealed] = useState(false);
   const [canReveal, setCanReveal] = useState(true);
   const canRevealRef = useRef(true);
   const isDarkRef = useRef(false);
@@ -80,6 +82,7 @@ export default function FaceHelmetReveal() {
   useEffect(() => {
     let sweep;
     const playSweep = () => {
+      setIsIntroRevealed(true);
       const card = heroCardRef.current;
       if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       isHoveredRef.current = true;
@@ -311,6 +314,7 @@ export default function FaceHelmetReveal() {
           <div className="absolute inset-0 pointer-events-none z-0">
             <InteractiveNeuralVortex
               ref={vortexRef}
+              paused={!isIntroRevealed}
               className="absolute inset-0 w-full h-full pointer-events-none z-0"
             />
           </div>

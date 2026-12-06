@@ -13,6 +13,9 @@ const InteractiveNeuralVortex = forwardRef(function InteractiveNeuralVortex(
     className = 'absolute inset-0 w-full h-full pointer-events-none z-0',
     children,
     fluidTone = 'charcoal',
+    // While true the shader draws a single frame and then holds it, e.g. while a
+    // loader covers the canvas. Flipping back to false resumes the loop.
+    paused = false,
   },
   ref
 ) {
@@ -22,6 +25,13 @@ const InteractiveNeuralVortex = forwardRef(function InteractiveNeuralVortex(
   const wakeIntensityRef = useRef(0.0);
   const lastPosRef = useRef({ x: 0.5, y: 0.5, time: 0 });
   const isHoveredRef = useRef(false);
+  const pausedRef = useRef(paused);
+  const resumeRef = useRef(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) resumeRef.current?.();
+  }, [paused]);
 
   const onPointerMove = (clientX, clientY) => {
     const canvasEl = canvasRef.current;
@@ -235,7 +245,6 @@ const InteractiveNeuralVortex = forwardRef(function InteractiveNeuralVortex(
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
 
     // Render Loop (automatically paused when off-screen)
     const render = () => {
@@ -277,8 +286,19 @@ const InteractiveNeuralVortex = forwardRef(function InteractiveNeuralVortex(
       );
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      animId = requestAnimationFrame(render);
+      animId = pausedRef.current ? null : requestAnimationFrame(render);
     };
+
+    resumeRef.current = () => {
+      if (isVisible && !animId) animId = requestAnimationFrame(render);
+    };
+
+    // Resizing clears the canvas, so queue a frame even while paused (render() stops after one).
+    const onResize = () => {
+      resizeCanvas();
+      resumeRef.current?.();
+    };
+    window.addEventListener('resize', onResize);
 
     // IntersectionObserver: 0% GPU load when scrolled out of view
     const observer = new IntersectionObserver(
@@ -318,8 +338,9 @@ const InteractiveNeuralVortex = forwardRef(function InteractiveNeuralVortex(
     window.addEventListener('touchmove', handleWindowTouchMove, { passive: true });
 
     return () => {
+      resumeRef.current = null;
       observer.disconnect();
-      window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', handleWindowMouseMove);
       window.removeEventListener('touchmove', handleWindowTouchMove);
       if (animId) {
